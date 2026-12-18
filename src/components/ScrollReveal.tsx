@@ -1,0 +1,3 @@
+"use client";
+import {useEffect} from 'react';
+export default function ScrollReveal(){useEffect(()=>{if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return; const nodes=Array.from(document.querySelectorAll('main section:not(#home) h2, footer .footer-grid')); const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('scroll-visible');observer.unobserve(e.target);}}),{threshold:.12});nodes.forEach(n=>{n.classList.add('scroll-enhanced');observer.observe(n);});return()=>{observer.disconnect();nodes.forEach(n=>n.classList.remove('scroll-enhanced','scroll-visible'));};},[]);return null;}

@@ -1,0 +1,132 @@
+@import "tailwindcss";
+@theme {
+  --color-navy: #202A44;
+  --color-navy-50: #EEF1F7;
+  --color-navy-100: #D7DEEC;
+  --color-navy-200: #A9B6D4;
+  --color-navy-300: #6B7BA8;
+  --color-navy-400: #3D4E78;
+  --color-navy-500: #202A44;
+  --color-navy-600: #1A2239;
+  --color-navy-700: #141A2D;
+  --color-navy-800: #0F141F;
+  --color-navy-900: #0A0D16;
+  --color-royal: #0057D9;
+  --color-royal-50: #EAF1FC;
+  --color-royal-100: #CFDFF8;
+  --color-royal-200: #9CBFF1;
+  --color-royal-300: #5C94E8;
+  --color-royal-400: #1E6BDE;
+  --color-royal-500: #0057D9;
+  --color-royal-600: #0046AE;
+  --color-royal-700: #003784;
+  --color-royal-800: #00285C;
+  --color-royal-900: #001A38;
+  --color-cyan2: #00C9F5;
+  --color-cyan2-50: #E6FAFE;
+  --color-cyan2-100: #C2F2FD;
+  --color-cyan2-200: #7FE6FA;
+  --color-cyan2-300: #00C9F5;
+  --color-cyan2-400: #00AFDB;
+  --color-cyan2-500: #008DB2;
+  --color-cyan2-600: #00748F;
+  --color-slate2: #64748B;
+  --color-slate2-50: #F4F6F9;
+  --color-slate2-100: #E4E9F0;
+  --color-slate2-200: #CBD3DE;
+  --color-slate2-300: #A5B1C2;
+  --color-slate2-400: #64748B;
+  --color-slate2-500: #4B586B;
+  --color-slate2-600: #394452;
+  --color-cloud: #F8FAFC;
+  --color-cream: #F5F2EB;
+  --font-display: "Plus Jakarta Sans", Inter, sans-serif;
+  --font-body: Inter, "Plus Jakarta Sans", sans-serif;
+  --container-8xl: 88rem;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 96px;
+  }
+
+  body {
+    @apply bg-cloud font-body text-slate2 antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display text-navy;
+  }
+
+  ::selection {
+    @apply bg-cyan2/30 text-navy;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+@keyframes qgenz-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body { overflow-x: clip; }
+:focus-visible { outline: 2px solid #0057D9; outline-offset: 4px; }
+@media (prefers-reduced-motion: no-preference) {
+  .scroll-enhanced { transition: transform .65s cubic-bezier(.2,.7,.2,1); }
+  .scroll-enhanced:not(.scroll-visible) { transform: translateY(14px); }
+}
+@media (max-width: 639px) {
+ html { scroll-padding-top: 76px; }
+ main > section:not(#home) { padding-block: 3.5rem; }
+ #home .hero-stage { height: auto; min-height: 690px; }
+ #home .hero-photo { height: 46%; object-position: center; }
+ #home .hero-overlay { background: linear-gradient(180deg, rgba(32,42,68,.1), #202A44 44%, #202A44 100%); }
+ #home .hero-copy { min-height: 690px; justify-content: flex-end; padding-top: 250px; padding-bottom: 100px; }
+ #home h1 { font-size: clamp(1.8rem, 7.6vw, 2.6rem); }
+ #home .hero-actions { display: grid; grid-template-columns: 1fr; gap: .65rem; margin-top: 1.25rem; }
+ #home .hero-actions a { justify-content: center; min-height: 46px; }
+ #home .hero-controls { bottom: 20px; }
+ #industries .industry-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 14px; padding: 4px 4px 18px; margin-top: 28px; }
+ #industries .industry-grid article { flex: 0 0 86%; scroll-snap-align: start; }
+ #services .service-row { gap: 0; border: 1px solid #D7DEEC; border-radius: 14px; background: white; overflow: hidden; }
+ #services .service-row > div:first-child { border-radius: 0; box-shadow: none; }
+ #services .service-row > div:nth-child(2) { padding: 20px; }
+ #services .service-row .enquire-btn { display: flex; justify-content: center; }
+ #services .service-list { margin-top: 28px; }
+ #services .service-list > * + * { margin-top: 24px; }
+ #about .brand-principles { margin-top: 36px; gap: 12px; }
+ #about .brand-principles article { padding: 20px; }
+ #contact form { padding: 20px; }
+ #contact input, #contact select, #contact textarea { font-size: 16px; }
+ footer .footer-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 28px 16px; }
+ footer .footer-grid > :first-child, footer .footer-grid > :last-child { grid-column: 1/-1; }
+}
