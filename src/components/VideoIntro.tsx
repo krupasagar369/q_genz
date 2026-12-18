@@ -22,6 +22,7 @@ export default function VideoIntro({
 
   const finished = useRef(false);
   const started = useRef(false);
+  const playRequested = useRef(false);
 
   const loadingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const playbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -110,6 +111,27 @@ export default function VideoIntro({
     };
   }, [phase, close]);
 
+  const tryStartPlayback = (video: HTMLVideoElement, force = false) => {
+    if (finished.current || playRequested.current) return;
+
+    const bufferedSeconds = video.buffered.length > 0
+      ? video.buffered.end(0)
+      : 0;
+
+    const targetBuffer = Number.isFinite(video.duration)
+      ? Math.min(2, video.duration)
+      : 2;
+
+    if (video.readyState >= 3 && (force || bufferedSeconds >= targetBuffer - 0.05)) {
+      playRequested.current = true;
+      video.muted = true;
+
+      video.play().catch(() => {
+        playRequested.current = false;
+      });
+    }
+  };
+
   const handlePlaying = () => {
     if (finished.current) return;
 
@@ -171,10 +193,13 @@ export default function VideoIntro({
             <video
               src={videoSrc}
               poster={videoSrc === "/videos/phnintro.mp4" ? "/videos/phnintro-poster.jpg" : "/videos/intro-poster.jpg"}
-              autoPlay
               muted
               playsInline
               preload="auto"
+              onProgress={(e) => tryStartPlayback(e.currentTarget)}
+              onLoadedData={(e) => tryStartPlayback(e.currentTarget)}
+              onCanPlay={(e) => tryStartPlayback(e.currentTarget)}
+              onCanPlayThrough={(e) => tryStartPlayback(e.currentTarget, true)}
               onPlaying={handlePlaying}
               onWaiting={handleWaiting}
               onEnded={close}
@@ -197,5 +222,6 @@ export default function VideoIntro({
     </>
   );
 }
+
 
 
