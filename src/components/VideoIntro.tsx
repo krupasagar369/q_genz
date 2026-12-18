@@ -1,21 +1,46 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useCallback,
+  type ReactNode,
+} from "react";
 
-export default function VideoIntro({ children }: { children: ReactNode }) {
-  const [phase, setPhase] = useState<"checking" | "playing" | "leaving" | "done">("checking");
+export default function VideoIntro({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const [phase, setPhase] = useState<
+    "checking" | "playing" | "leaving" | "done"
+  >("checking");
+
+  const [videoSrc, setVideoSrc] = useState("");
+  const [ready, setReady] = useState(false);
 
   const finished = useRef(false);
-  const playbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const started = useRef(false);
+
   const loadingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const playbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stallTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hardTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const fadeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const close = useCallback(() => {
     if (finished.current) return;
     finished.current = true;
 
-    if (playbackTimer.current) clearTimeout(playbackTimer.current);
-    if (loadingTimer.current) clearTimeout(loadingTimer.current);
+    for (const timer of [
+      loadingTimer,
+      playbackTimer,
+      stallTimer,
+      hardTimer,
+    ]) {
+      if (timer.current) clearTimeout(timer.current);
+    }
 
     try {
       sessionStorage.setItem("qgenz-intro-seen", "1");
@@ -39,69 +64,133 @@ export default function VideoIntro({ children }: { children: ReactNode }) {
       }
     } catch {}
 
+    const isMobile = window.matchMedia(
+      "(max-width: 767px), (max-width: 1024px) and (orientation: portrait)"
+    ).matches;
+
+    setVideoSrc(
+      isMobile
+        ? "/videos/phnintro.mp4"
+        : "/videos/intro.mp4"
+    );
+
     setPhase("playing");
-  }, []);
 
-  useEffect(() => {
-    if (phase !== "playing") return;
-
-    loadingTimer.current = setTimeout(close, 10000);
+    loadingTimer.current = setTimeout(close, 2000);
+    hardTimer.current = setTimeout(close, 7500);
 
     return () => {
-      if (loadingTimer.current) clearTimeout(loadingTimer.current);
+      for (const timer of [
+        loadingTimer,
+        playbackTimer,
+        stallTimer,
+        hardTimer,
+        fadeTimer,
+      ]) {
+        if (timer.current) clearTimeout(timer.current);
+      }
+    };
+  }, [close]);
+
+  useEffect(() => {
+    if (phase === "done") return;
+
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close();
+    };
+
+    window.addEventListener("keydown", handleKey);
+
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", handleKey);
     };
   }, [phase, close]);
 
-  useEffect(() => {
-    return () => {
-      if (playbackTimer.current) clearTimeout(playbackTimer.current);
-      if (fadeTimer.current) clearTimeout(fadeTimer.current);
-    };
-  }, []);
+  const handlePlaying = () => {
+    if (finished.current) return;
 
-  const onPlaying = () => {
     if (loadingTimer.current) clearTimeout(loadingTimer.current);
+    if (stallTimer.current) clearTimeout(stallTimer.current);
 
-    if (!playbackTimer.current) {
+    setReady(true);
+
+    if (!started.current) {
+      started.current = true;
       playbackTimer.current = setTimeout(close, 5000);
     }
   };
 
-  const blocked = phase === "checking" || phase === "playing";
+  const handleWaiting = () => {
+    if (!started.current || finished.current) return;
+
+    if (stallTimer.current) clearTimeout(stallTimer.current);
+    stallTimer.current = setTimeout(close, 1500);
+  };
 
   return (
     <>
-      <div inert={blocked}>{children}</div>
+      <noscript>
+        <style>{".qgenz-intro-overlay { display: none !important; }"}</style>
+      </noscript>
+
+      <div inert={phase === "playing" || phase === "leaving"}>
+        {children}
+      </div>
 
       {phase !== "done" && (
         <div
           role="dialog"
-          aria-modal={blocked}
           aria-label="QGENZ DESIGN introduction"
-          className={`fixed inset-0 z-[9999] overflow-hidden bg-[#202A44] transition-opacity duration-[350ms] ${
+          aria-modal={phase !== "leaving"}
+          className={`qgenz-intro-overlay fixed inset-0 z-[9999] overflow-hidden bg-white transition-opacity duration-[350ms] ${
             phase === "leaving"
               ? "opacity-0 pointer-events-none"
               : "opacity-100"
           }`}
         >
-          {phase === "playing" && (
+          {!ready && (
+  <picture className="absolute inset-0 block h-full w-full">
+    <source
+      media="(max-width: 767px), (max-width: 1024px) and (orientation: portrait)"
+      srcSet="/videos/phnintro-poster.jpg"
+    />
+    <img
+      src="/videos/intro-poster.jpg"
+      alt=""
+      fetchPriority="high"
+      loading="eager"
+      className="h-full w-full object-cover object-center"
+    />
+  </picture>
+)}
+
+          {(phase === "playing" || phase === "leaving") && videoSrc && (
             <video
-              src="/videos/intro.mp4"
+              src={videoSrc}
+              poster={videoSrc === "/videos/phnintro.mp4" ? "/videos/phnintro-poster.jpg" : "/videos/intro-poster.jpg"}
               autoPlay
               muted
               playsInline
               preload="auto"
-              onPlaying={onPlaying}
+              onPlaying={handlePlaying}
+              onWaiting={handleWaiting}
+              onStalled={handleWaiting}
               onEnded={close}
               onError={close}
-              className="absolute inset-0 h-full w-full object-cover object-center"
+              className={`absolute inset-0 h-full w-full object-cover object-center ${
+                ready ? "opacity-100" : "opacity-0"
+              }`}
             />
           )}
 
           <button
             type="button"
             onClick={close}
-            className="absolute right-4 top-4 z-10 rounded-full border border-white/50 bg-[#202A44]/90 px-5 py-3 text-sm font-semibold text-white hover:bg-[#0057D9]"
+            className="absolute right-4 top-4 z-10 rounded-full border border-white/50 bg-[#202A44] px-5 py-3 text-sm font-semibold text-white"
           >
             Skip Intro
           </button>
@@ -110,3 +199,4 @@ export default function VideoIntro({ children }: { children: ReactNode }) {
     </>
   );
 }
+

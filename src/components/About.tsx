@@ -1,6 +1,6 @@
 "use client";
 import { motion } from 'framer-motion';
-import { Cpu, Zap, TrendingUp } from 'lucide-react';
+import { Cpu, Network, TrendingUp } from 'lucide-react';
 import { IMAGES } from '@/data';
 import { SectionLabel } from './ui';
 
@@ -8,17 +8,17 @@ const PRINCIPLES = [
   {
     icon: Cpu,
     title: 'Engineer',
-    description: 'Develop purposeful solutions aligned with business and technical requirements.',
+    description: 'Develop innovative, purposeful solutions aligned with business objectives and technical requirements.',
   },
   {
-    icon: Zap,
-    title: 'Empower',
-    description: 'Connect organizations with talent and strategic resources that support growth.',
+    icon: Network,
+    title: 'Integrate',
+    description: 'Seamlessly connect talent, technology and business strategies to deliver effective, integrated solutions.',
   },
   {
     icon: TrendingUp,
-    title: 'Evolve',
-    description: 'Help businesses adapt to changing industries, technologies and market opportunities.',
+    title: 'Scale',
+    description: 'Enable sustainable business growth, expand organizational capabilities and unlock new market opportunities.',
   },
 ];
 
@@ -143,4 +143,5 @@ export default function About() {
     </section>
   );
 }
+
 

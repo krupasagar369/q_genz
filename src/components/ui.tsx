@@ -3,7 +3,18 @@ import { cn } from "@/lib/utils";
 import { motion } from 'framer-motion';
 
 export function Logo({ dark = false, compact = false }: { dark?: boolean; compact?: boolean }) {
-  return <a href="#home" aria-label="QGENZ DESIGN home" className="flex items-center gap-2 shrink-0"><span className={cn("flex items-center gap-2 rounded-md", dark && "bg-white p-2")}><img src="/brand/q-symbol.png" alt="" className="h-10 w-10 object-contain" />{!compact && <img src="/brand/genz-text.png" alt="GENZ DESIGN — Engineer. Empower. Evolve." className="h-10 w-auto max-w-[132px] object-contain" />}</span></a>;
+  return (
+    <a href="#home" aria-label="QGENZ DESIGN home" className="flex min-w-0 items-center shrink-0">
+      <img
+        src={compact ? "/brand/q-symbol.png" : "/brand/qgenz-horizontal.png"}
+        alt="QGENZ DESIGN - Engineer. Integrate. Scale."
+        className={cn(
+          compact ? "h-12 w-12 object-contain" : "w-[210px] sm:w-[260px] h-auto max-h-[76px] object-contain",
+          dark && "bg-white rounded-md p-1"
+        )}
+      />
+    </a>
+  );
 }
 
 export function CircuitPath({
@@ -70,3 +81,4 @@ export function SectionLabel({ children, dark = false }: { children: React.React
     </motion.p>
   );
 }
+
