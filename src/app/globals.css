@@ -130,3 +130,19 @@ body { overflow-x: clip; }
  footer .footer-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 28px 16px; }
  footer .footer-grid > :first-child, footer .footer-grid > :last-child { grid-column: 1/-1; }
 }
+
+/* QGENZ Mobile Intro Fit */
+@media (max-width: 767px),
+       (max-width: 1024px) and (orientation: portrait) {
+
+  .qgenz-intro-overlay {
+    background-color: #F0F1F2;
+  }
+
+  .qgenz-intro-overlay video,
+  .qgenz-intro-overlay picture img {
+    object-fit: contain !important;
+    object-position: center !important;
+  }
+}
+
