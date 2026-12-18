@@ -76,8 +76,8 @@ export default function VideoIntro({
 
     setPhase("playing");
 
-    loadingTimer.current = setTimeout(close, 2000);
-    hardTimer.current = setTimeout(close, 7500);
+    loadingTimer.current = setTimeout(close, 8000);
+    hardTimer.current = setTimeout(close, 25000);
 
     return () => {
       for (const timer of [
@@ -120,7 +120,6 @@ export default function VideoIntro({
 
     if (!started.current) {
       started.current = true;
-      playbackTimer.current = setTimeout(close, 5000);
     }
   };
 
@@ -128,7 +127,7 @@ export default function VideoIntro({
     if (!started.current || finished.current) return;
 
     if (stallTimer.current) clearTimeout(stallTimer.current);
-    stallTimer.current = setTimeout(close, 1500);
+    stallTimer.current = setTimeout(close, 5000);
   };
 
   return (
@@ -178,7 +177,6 @@ export default function VideoIntro({
               preload="auto"
               onPlaying={handlePlaying}
               onWaiting={handleWaiting}
-              onStalled={handleWaiting}
               onEnded={close}
               onError={close}
               className={`absolute inset-0 h-full w-full object-cover object-center ${
@@ -199,4 +197,5 @@ export default function VideoIntro({
     </>
   );
 }
+
 
